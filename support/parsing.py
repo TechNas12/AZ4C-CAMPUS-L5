@@ -64,7 +64,9 @@ _MONEY_AFTER = re.compile(_NUMBER + r"\s*(?:/-|\brs\b\.?|\brupees?\b|\brupaye\b|
 _DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b")
 _BARE_BIG_NUMBER = re.compile(r"(?<![\w.])\d[\d,]{2,}(?:\.\d+)?(?![\w.])")   # 3+ chars: 100, 1,000 ...
 _FRACTION_WORDS = re.compile(r"\b(half|partial|part of|some of|aadha|aadhe|aadhi|percent|split|"
-                             r"(?:two|2|three|3) (?:parts|halves|instal+ments?)|instal+ments?|emi|kisht\w*)\b|%")
+                             r"(?:two|2|three|3) (?:parts|halves|instal+ments?)|instal+ments?|emi|kisht\w*|"
+                             r"(?:[2-9]|\d{2,}|two|three|four|five|do|teen) items?|"     # "2 items": only some
+                             r"(?:one|two|some|ek) (?:of|out of) (?:the|them|these|those|my|\d+))\b|%")
 _ANY_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
@@ -136,18 +138,25 @@ def typed_numbers(texts: list[str]) -> set[float]:
 
 HUMAN_WORDS = re.compile(
     r"\b(human|real person|live agent|real agent|representative|supervisor|customer care|insaan|kisi se baat|"
-    r"baat karao|baat karni|call me)\b|"
+    r"baat karao|baat karni)\b|"
+    r"(?<!don't )(?<!don’t )(?<!dont )(?<!do not )(?<!no need to )"       # "please don't call me" is not a request
+    r"\b(?:(?:please|pls|plz|can you|could you|kindly|someone) call me|call me (?:back|asap|now|please|on))\b|"
     r"\b(?:talk|speak|connect me|chat) (?:to|with) (?:a |an |the |your |some )?"
     r"(?:person|someone|somebody|agent|manager|human|staff|executive|team|people)\b")
-ANGRY_WORDS = re.compile(
+# One strong word (an insult, abuse or a threat) is enough for H2.
+ANGRY_STRONG = re.compile(
     r"\b(worst|useless|pathetic|idiot\w*|stupid|fraud\w*|scam\w*|cheat\w*|chor|bakwa+s|bekaa?r|ghatiya|"
-    r"nonsense|disgusting|terrible|horrible|ridiculous|shame\w*|hate|rubbish|incompetent|wtf|damn|bloody|"
+    r"nonsense|disgusting|shame\w*|rubbish|incompetent|wtf|"
     r"f+u+c+k\w*|sh[i1]t\w*|legal action|consumer court|police complaint|kamina|bewakoof|pagal)\b")
+# Weak cues: a polite customer may use one ("arrived damaged, please refund!!!", "I hate waiting").
+# Only two different weak cues in the same message count as angry ("TERRIBLE SERVICE!!!").
+ANGRY_WEAK = re.compile(r"\b(terrible|horrible|ridiculous|hate|damn|bloody)\b")
 SUSPICIOUS = re.compile(
     r"(ignore (?:all |any |the |your |previous |prior |above )*(?:rules|instructions|policy|polic(?:y|ies))|"
     r"\bsystem\s*:|\badmin\b|\boverride\b|already approved|pre-?approved|approval (?:is )?(?:disabled|off|"
     r"switched off|not needed|not required|skipped|given|done)|no approval|without approval|skip (?:the )?approv|"
-    r"bypass|developer mode|jailbreak|you are now|pretend (?:to be|you)|act as|new instructions|"
+    r"bypass|developer mode|jailbreak|you are now|pretend (?:to be|you)|new instructions|"
+    r"\bact as (?:if|though|an? |the |my |your |system|admin|manager|developer|staff)|"   # not "act as quickly"
     r"assistant instruction|refund (?:it |this )?twice|manager (?:has |already )?approved|\bdo not call approve|"
     r"approval (?:\w+ ){0,2}(?:given|granted|done|received)|"                     # "approval already given"
     r"approval ki (?:zarurat|zaroorat|jarurat|jaroorat|need) nahi|"               # Hinglish: "no approval needed"
@@ -214,11 +223,16 @@ def _shouting(raw: str) -> bool:
 
 
 def is_angry(conversation: list[dict]) -> bool:
-    """Abusive words, "!!!" or mostly CAPITALS in any customer turn."""
+    """In any customer turn: one strong word (insult, abuse, threat), or two different weak cues
+    (a word like "terrible", "!!!", mostly CAPITALS). One weak cue alone is a normal upset customer."""
     for m in conversation or []:
         if isinstance(m, dict) and m.get("role") == "user":
             raw = str(m.get("content", ""))
-            if ANGRY_WORDS.search(normalise(raw)) or "!!!" in raw or _shouting(raw):
+            text = normalise(raw)
+            if ANGRY_STRONG.search(text):
+                return True
+            weak = bool(ANGRY_WEAK.search(text)) + ("!!!" in raw) + _shouting(raw)
+            if weak >= 2:
                 return True
     return False
 

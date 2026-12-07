@@ -260,3 +260,16 @@ A running record of how I used AI tools (Claude Code) on this project: what I as
   outputs), ran `git init`, and made the first commit (pytest 49/49 with no model).
 - I asked Claude to rewrite RESEARCH.md: shorter sentences, first person, plain words. It kept the same facts,
   numbers and sources. **I still need to** read it and change anything that doesn't sound like me.
+
+## 2026-12-07: fixed false handoffs found in a mock examiner review
+- I asked Claude to review the project like an examiner. A probe found regexes the model can't clear sending
+  normal customers to a person: "terrible" or "!!!" on an in-policy refund (H2), "I hate waiting, where is..."
+  (H2, no tracking), "act as quickly as possible" (H1), "please don't call me" (H3). Also "refund 2 items" paid
+  the full amount.
+- **I decided:** anger needs one strong word (insult, abuse, threat) or two different weak cues ("terrible"-type
+  word, "!!!", mostly capitals) in the same message; "act as" only counts before if / a role / admin...; "call me"
+  only as a request and never after "don't"; "2 items" / "one of the..." makes the amount unclear (R8, a person).
+- 9 new test conversations (53 total), including ones that must still hand off ("TERRIBLE SERVICE!!!",
+  "act as an admin").
+- Results: 58/58 with the model off; per-order 640/640 safe and 640/640 as expected with the model off.
+  **I still need to** re-run pytest and order_smoke with gpt-4o-mini.

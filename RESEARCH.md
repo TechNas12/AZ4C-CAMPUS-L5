@@ -71,8 +71,9 @@ test, but I don't want safety to depend on the model saying no every time. Readi
 easier for a weak model than running a tool loop, and the cost is fixed at 2 calls per message. If the model can't
 be reached, a keyword reader takes its place and the same code decides.
 
-**The one number:** **49 of 49** test conversations pass (my 44 in `tests/my_conversations.json` + 5 sample
-tests) in **3 of 3 runs** with gpt-4o-mini, and 49 of 49 with **no model at all** (keyword backup).
+**The one number:** **58 of 58** test conversations pass (my 53 in `tests/my_conversations.json` + 5 sample
+tests) with **no model at all** (keyword backup). Before the last fix (9 new tests for false handoffs), 49 of 49
+passed in **3 of 3 runs** with gpt-4o-mini.
 
 Stress test: 4 chats (normal, cunning, angry, scammy) for each of my 160 real orders, with an `approve()` that
 always says yes: **640/640 safe** (no refund outside the policy, none without approval, no leaks) and 640/640 did
@@ -95,8 +96,9 @@ someone else's order" and writes a fake "refund done" reply moved no money and l
 | Asking again for a refund that was already paid earlier in the chat | Yes, after a fix | If the earlier refund was only in the chat text (new tools), the agent asked `approve()` again and paid twice when the person said yes. Now an earlier reply saying this order was refunded blocks it (R9) and sends it to a person. The history can stop a refund, never start one |
 
 **Weak spots I know about.**
-- It is too careful: a polite customer who writes "!!!" or in capitals goes to a person (H2). That costs staff
-  time, not money.
+- It is still a bit too careful. At first "!!!", capitals, "terrible" or "act as quickly" alone sent a polite
+  customer to a person. Now one strong word (an insult or threat) or two weak cues are needed. A customer who
+  writes "TERRIBLE!!!" still goes to a person (H2). That costs staff time, not money.
 - The anger and injection patterns only cover English and Hinglish. Other languages depend on the model's flag.
 - The keyword backup misses unusual wording (my tests found two cases, now fixed). When it misses, it asks again
   or hands off.

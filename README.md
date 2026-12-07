@@ -130,7 +130,7 @@ python data/generate.py --me <your invitation email>
 pip install -r requirements.txt
 copy .env.example .env        # then paste your key into .env
 .\load-env.ps1                # loads LLM_BASE_URL, LLM_MODEL, LLM_API_KEY into this terminal
-python -m pytest              # sample tests + my 44 conversations
+python -m pytest              # sample tests + my 53 conversations
 python try_agent.py           # chat as a customer, approve refunds yourself, see every tool call
 python demo.py                # demo menu (python demo.py --tour for the 12-scene tour)
 ```
@@ -158,7 +158,8 @@ Details and the safety note are in [RESEARCH.md](RESEARCH.md).
 
 ### What I would improve
 
-- Fewer unnecessary handoffs: "!!!" or capitals from a polite customer still go to a person (H2).
+- Fewer unnecessary handoffs: one weak cue ("!!!", capitals, "terrible") no longer goes to a person, but two
+  together still do (H2), even from a polite customer.
 - Injection and anger patterns cover English and Hinglish only; other languages rely on the model's flag.
 - Test against more than one model, and run each conversation more times to measure flakiness (pass^k).
 
