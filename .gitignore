@@ -1,0 +1,8 @@
+data/orders.json
+data/policy.json
+__pycache__/
+.pytest_cache/
+.env
+# scratch/: keep the test scripts (evidence for RESEARCH.md), not their outputs (they contain my data)
+scratch/*
+!scratch/*.py
