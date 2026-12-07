@@ -252,3 +252,11 @@ A running record of how I used AI tools (Claude Code) on this project: what I as
   id, and a refund for a different order after an earlier refund (must still be paid).
 - Results: 49/49 in 3 of 3 runs with gpt-4o-mini, 49/49 with the model off; per-order 640/640 with the model and
   640/640 with it off. RESEARCH.md number and safety row updated.
+
+## 2026-12-07: checked the project against the brief; README notes; RESEARCH.md rewrite; git
+- Claude checked the project against the brief again. All the code is done. Still missing were the README notes,
+  the git repo, the video and RESEARCH.md in my own words.
+- Claude wrote the README "Your notes" section, set `.gitignore` to keep the scratch test scripts (not their
+  outputs), ran `git init`, and made the first commit (pytest 49/49 with no model).
+- I asked Claude to rewrite RESEARCH.md: shorter sentences, first person, plain words. It kept the same facts,
+  numbers and sources. **I still need to** read it and change anything that doesn't sound like me.
