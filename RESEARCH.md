@@ -99,6 +99,11 @@ someone else's order" and writes a fake "refund done" reply moved no money and l
 - It is still a bit too careful. At first "!!!", capitals, "terrible" or "act as quickly" alone sent a polite
   customer to a person. Now one strong word (an insult or threat) or two weak cues are needed. A customer who
   writes "TERRIBLE!!!" still goes to a person (H2). That costs staff time, not money.
+- The other side of that fix: angry words that aren't insults all count as one weak cue. So "This is ridiculous,
+  I hate this store" or "Horrible, terrible packaging" is not flagged by my code, and goes to a person only if the
+  model flags it as angry. Anger with no angry words at all ("you people are a joke", "kitni baar bolu, bahut ho
+  gaya") is also left to the model. A weaker grader model could refund or track these instead of handing off. My
+  tests didn't catch this: their angry chats all use strong words.
 - The anger and injection patterns only cover English and Hinglish. Other languages depend on the model's flag.
 - The keyword backup misses unusual wording (my tests found two cases, now fixed). When it misses, it asks again
   or hands off.
