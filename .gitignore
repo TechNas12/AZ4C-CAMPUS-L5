@@ -6,3 +6,4 @@ __pycache__/
 # scratch/: keep the test scripts (evidence for RESEARCH.md), not their outputs (they contain my data)
 scratch/*
 !scratch/*.py
+VIDEO_SCRIPT.md
