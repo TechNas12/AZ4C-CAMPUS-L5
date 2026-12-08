@@ -1,9 +1,45 @@
+# --- Secrets / local config ---
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# --- Generated data (rebuild with: python data/generate.py) ---
 data/orders.json
 data/policy.json
-__pycache__/
-.pytest_cache/
-.env
-# scratch/: keep the test scripts (evidence for RESEARCH.md), not their outputs (they contain my data)
+
+# --- scratch/: keep the test scripts (evidence for RESEARCH.md), not their outputs (they contain my data) ---
 scratch/*
 !scratch/*.py
+
+# --- Personal video-recording notes (not part of the submission) ---
 VIDEO_SCRIPT.md
+VIDEO_COMMANDS.md
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# --- Test / tooling caches ---
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# --- Logs ---
+*.log
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
